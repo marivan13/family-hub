@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 const links = [
   { href: "/", label: "Home" },
   { href: "/todos", label: "Todos" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function AppNav({ email }: { email: string }) {

@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { TodoWithOwner } from "@/lib/types";
+import type { Category, Member, TodoWithRelations } from "@/lib/types";
 import { AddTodoForm } from "./add-todo-form";
 import { TodoItem } from "./todo-item";
 
@@ -10,13 +10,24 @@ export default async function TodosPage() {
   } = await supabase.auth.getUser();
 
   // RLS ensures we only get shared todos + our own private ones.
-  const { data, error } = await supabase
-    .from("todos")
-    .select("*, owner:profiles!todos_owner_id_fkey(display_name, email)")
-    .order("is_done", { ascending: true })
-    .order("created_at", { ascending: false });
+  const [todosRes, categoriesRes, membersRes] = await Promise.all([
+    supabase
+      .from("todos")
+      .select(
+        "*, owner:profiles!todos_owner_id_fkey(display_name, email), assignee:profiles!todos_assignee_id_fkey(display_name, email), category:categories(id, name, color)",
+      )
+      .order("is_done", { ascending: true })
+      .order("created_at", { ascending: false }),
+    supabase.from("categories").select("*").order("name", { ascending: true }),
+    supabase
+      .from("profiles")
+      .select("id, display_name, email")
+      .order("display_name", { ascending: true }),
+  ]);
 
-  const todos = (data ?? []) as TodoWithOwner[];
+  const todos = (todosRes.data ?? []) as TodoWithRelations[];
+  const categories = (categoriesRes.data ?? []) as Category[];
+  const members = (membersRes.data ?? []) as Member[];
 
   return (
     <div className="space-y-6">
@@ -29,11 +40,11 @@ export default async function TodosPage() {
         </p>
       </div>
 
-      <AddTodoForm />
+      <AddTodoForm categories={categories} members={members} />
 
-      {error && (
+      {todosRes.error && (
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          Couldn&apos;t load todos: {error.message}
+          Couldn&apos;t load todos: {todosRes.error.message}
         </p>
       )}
 
@@ -48,6 +59,8 @@ export default async function TodosPage() {
               key={todo.id}
               todo={todo}
               isOwner={todo.owner_id === user?.id}
+              categories={categories}
+              members={members}
             />
           ))}
         </ul>

@@ -11,6 +11,13 @@ export default async function DashboardPage() {
     .from("todos")
     .select("*", { count: "exact", head: true });
 
+  const today = new Date().toISOString().slice(0, 10);
+  const { count: cleaningCount } = await supabase
+    .from("cleaning_occurrences")
+    .select("*", { count: "exact", head: true })
+    .eq("due_date", today)
+    .eq("is_done", false);
+
   return (
     <div className="space-y-6">
       <div>
@@ -30,6 +37,16 @@ export default async function DashboardPage() {
           <h2 className="font-medium text-zinc-900 dark:text-zinc-50">Todos</h2>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             {count ?? 0} item{count === 1 ? "" : "s"} you can see
+          </p>
+        </Link>
+
+        <Link
+          href="/cleaning"
+          className="rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
+        >
+          <h2 className="font-medium text-zinc-900 dark:text-zinc-50">Уборка</h2>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            {cleaningCount ?? 0} задач{cleaningCount === 1 ? "а" : ""} на сегодня
           </p>
         </Link>
 

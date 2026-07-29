@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 const links = [
   { href: "/", label: "Home" },
   { href: "/todos", label: "Todos" },
+  { href: "/cleaning", label: "Уборка" },
   { href: "/settings", label: "Settings" },
 ];
 

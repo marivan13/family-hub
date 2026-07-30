@@ -2,7 +2,8 @@
 
 Paste everything below to another AI agent when brainstorming new features.
 Ask it to return one write-up per feature idea, using the "Output format"
-section at the bottom. Bring those write-ups back here and I'll implement them.
+section at the bottom. Bring those write-ups to Claude Code (or Cursor) to
+implement — see `docs/claude-code-kickoff.md` and `CLAUDE.md`.
 
 ## Project summary
 
@@ -22,8 +23,9 @@ below).
 - **Supabase**: Postgres database, Auth (magic link / email OTP), and
   Row-Level Security (RLS) — privacy is enforced in the database, not just
   in UI code
-- Runs locally at `http://localhost:1313` today; not yet deployed
-  (Vercel + hosted Supabase planned for later)
+- Runs locally at `http://localhost:1313`
+- Production: **Vercel** (branch `main`); day-to-day git work on `develop`
+- Same **hosted Supabase** project for local and production
 
 ## Data model so far
 
@@ -98,15 +100,20 @@ app/
     ├── tracker/                # Today feed + My trackers (checkbox / text)
     └── settings/               # category manager (add/edit/delete)
 components/app-nav.tsx          # top navigation
-lib/supabase/                   # browser + server Supabase clients, auth middleware
+lib/supabase/                   # browser + server clients; middleware helpers used by proxy.ts
 lib/cleaning/                   # recurrence math + occurrence auto-carry-forward sync
+lib/dev-login.ts                # local-only quick-login gate
 lib/types.ts                    # shared TypeScript types
+proxy.ts                        # Next.js 16 session refresh + auth redirects
 supabase/migrations/            # versioned SQL migrations (0001 … 0004, ...)
 ```
 
 Server actions (in each section's `actions.ts`) handle all writes; pages are
 server components that fetch data (RLS-filtered) and pass it to small client
 components for interactivity.
+
+For implementation rules used by coding agents, see `CLAUDE.md` and
+`docs/architecture.md`.
 
 ## Family context
 

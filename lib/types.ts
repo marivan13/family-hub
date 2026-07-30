@@ -109,3 +109,46 @@ export type CleaningOccurrenceWithRelations = CleaningOccurrence & {
   assignee: ProfileRef;
   completed_by_profile: ProfileRef;
 };
+
+// ----------------------------------------------------------------------------
+// Tracker section
+// ----------------------------------------------------------------------------
+
+export type TrackerKind = "checkbox" | "text";
+
+export const TRACKER_KINDS: TrackerKind[] = ["checkbox", "text"];
+
+export type Tracker = {
+  id: string;
+  owner_id: string;
+  title: string;
+  kind: TrackerKind;
+  visibility: Visibility;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TrackerWithRelations = Tracker & {
+  owner: ProfileRef;
+};
+
+export type TrackerEntry = {
+  id: string;
+  tracker_id: string;
+  owner_id: string;
+  entry_date: string;
+  text_value: string | null;
+  is_done: boolean;
+  created_at: string;
+};
+
+export type TrackerEntryWithRelations = TrackerEntry & {
+  tracker: {
+    id: string;
+    title: string;
+    kind: TrackerKind;
+    visibility: Visibility;
+    owner_id: string;
+  } | null;
+  owner: ProfileRef;
+};

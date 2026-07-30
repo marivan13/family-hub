@@ -7,13 +7,14 @@ section at the bottom. Bring those write-ups back here and I'll implement them.
 ## Project summary
 
 Family Hub is a private web app for a family to store and share information
-across sections. It currently has a Todos section and a Cleaning section
-(shared household cleaning plan + calendar); more sections (documents,
-recipes, etc.) are planned. Family members log in with their email via a
-magic link (no passwords). Each piece of data is either **shared** (visible
-to every logged-in family member) or **private** (visible only to its
-owner) — except fully-shared operational sections like Cleaning, which have
-no private mode at all (see "The core sharing pattern" below).
+across sections. It currently has Todos, Cleaning (shared household plan +
+calendar), and Tracker (personal checkbox/text logs with optional sharing);
+more sections (documents, recipes, etc.) are planned. Family members log in
+with their email via a magic link (no passwords). Each piece of data is
+either **shared** (visible to every logged-in family member) or **private**
+(visible only to its owner) — except fully-shared operational sections like
+Cleaning, which have no private mode at all (see "The core sharing pattern"
+below).
 
 ## Tech stack
 
@@ -50,6 +51,15 @@ no private mode at all (see "The core sharing pattern" below).
   is_done, completed_at, completed_by. Missed ones are carried forward to
   today (due_date updated in place) rather than duplicated — see
   `lib/cleaning/sync.ts`.
+- `trackers` — personal things to track: id, owner_id, title, kind
+  (`checkbox` | `text`), visibility (`shared` | `private`, default private),
+  created_at, updated_at. Same owner_id + visibility RLS as todos. Only the
+  owner logs entries; shared means the family can see the tracker and its
+  entries.
+- `tracker_entries` — logs for a tracker on a date: tracker_id, owner_id,
+  entry_date, text_value (nullable; required for text kind), is_done
+  (checkbox). At most one checkbox-style entry per tracker per day (partial
+  unique index where text_value is null); many text entries per day allowed.
 
 ## The core sharing pattern (applies to every new section)
 
@@ -81,16 +91,17 @@ app/
 ├── login/page.tsx              # magic-link login (public)
 ├── auth/callback/route.ts      # exchanges magic-link code for a session
 └── (app)/                      # requires login (enforced in proxy.ts)
-    ├── layout.tsx              # nav (Home / Todos / Уборка / Settings) + sign out
+    ├── layout.tsx              # nav (Home / Todos / Уборка / Трекер / Settings)
     ├── page.tsx                # dashboard
     ├── todos/                  # todos list, add form, inline edit
     ├── cleaning/               # calendar (agenda) + plan (tasks/zones/templates) tabs
+    ├── tracker/                # Today feed + My trackers (checkbox / text)
     └── settings/               # category manager (add/edit/delete)
 components/app-nav.tsx          # top navigation
 lib/supabase/                   # browser + server Supabase clients, auth middleware
 lib/cleaning/                   # recurrence math + occurrence auto-carry-forward sync
 lib/types.ts                    # shared TypeScript types
-supabase/migrations/            # versioned SQL migrations (0001, 0002, 0003, ...)
+supabase/migrations/            # versioned SQL migrations (0001 … 0004, ...)
 ```
 
 Server actions (in each section's `actions.ts`) handle all writes; pages are
